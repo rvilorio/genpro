@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENIA RD - Generador Experto de Proyectos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --isfodosu-blue: #003366;
+            --isfodosu-red: #C8102E;
+            --isfodosu-light: #F8FAFC;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--isfodosu-light);
+            scroll-behavior: smooth;
+        }
+        .bg-isfodosu-blue { background-color: var(--isfodosu-blue); }
+        .text-isfodosu-blue { color: var(--isfodosu-blue); }
+        .bg-isfodosu-red { background-color: var(--isfodosu-red); }
+        .text-isfodosu-red { color: var(--isfodosu-red); }
+        
+        .project-card {
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.5; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.5; }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-area, #printable-area * { visibility: visible; }
+            #printable-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 1.5cm;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print { display: none !important; }
+            .page-break { page-break-before: always; }
+            .shadow-2xl { box-shadow: none !important; border: 1px solid #eee !important; }
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Navbar -->
+    <header class="bg-isfodosu-blue text-white shadow-xl sticky top-0 z-50 no-print">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="bg-white p-1.5 rounded shadow-sm">
+                    <span class="text-isfodosu-blue font-black text-xl">ENIA</span>
+                </div>
+                <div class="border-l border-white/20 pl-3">
+                    <h1 class="text-sm font-bold tracking-tight">Estrategia Nacional de IA</h1>
+                    <p class="text-[10px] text-isfodosu-red font-bold uppercase tracking-widest">República Dominicana</p>
+                </div>
+            </div>
+            <div class="hidden md:flex space-x-6 text-xs font-bold uppercase tracking-widest">
+                <a href="#generador" class="hover:text-isfodosu-red transition-colors">Generador</a>
+                <a href="#historial" class="hover:text-isfodosu-red transition-colors">Proyectos Guardados</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button onclick="toggleConfig()" class="text-white/60 hover:text-white transition-colors no-print" title="Configuración de API">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button onclick="document.getElementById('custom-prompt').focus()" class="bg-isfodosu-red px-5 py-2 rounded-full text-xs font-black uppercase hover:bg-red-700 transition-colors shadow-lg">
+                    Nuevo Proyecto
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Config Overlay -->
+    <div id="config-overlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-[100] hidden flex items-center justify-center no-print">
+        <div class="bg-white p-8 rounded-[2rem] shadow-2xl max-w-md w-full mx-6">
+            <h3 class="text-lg font-black text-isfodosu-blue mb-4 uppercase">Configuración de API</h3>
+            <p class="text-xs text-gray-500 mb-6 leading-relaxed">Si estás fuera del entorno de Gemini, ingresa tu API Key de Google AI Studio.</p>
+            <input id="external-api-key" type="password" placeholder="AIza..." 
+                   class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-xl focus:border-isfodosu-blue outline-none text-sm mb-4">
+            <div class="flex gap-3">
+                <button onclick="saveExternalKey()" class="flex-1 bg-isfodosu-blue text-white py-3 rounded-xl font-bold uppercase text-[10px]">Guardar</button>
+                <button onclick="toggleConfig()" class="px-6 py-3 border-2 border-gray-100 rounded-xl font-bold uppercase text-[10px]">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="bg-isfodosu-blue text-white py-16 no-print relative overflow-hidden">
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <h2 class="text-4xl md:text-6xl font-black mb-6 leading-tight">
+                Generador de Proyectos <br>
+                <span class="text-isfodosu-red underline decoration-4 underline-offset-8">Alta Fidelidad</span>
+            </h2>
+            <p class="text-lg opacity-70 max-w-2xl mx-auto font-light">
+                Diseño profesional de propuestas técnicas de IA alineadas a la Política Nacional de Innovación 2030.
+            </p>
+        </div>
+    </section>
+
+    <!-- Configuration -->
+    <section id="generador" class="py-12 -mt-10 no-print">
+        <div class="container mx-auto px-6 max-w-6xl">
+            <div class="bg-white rounded-[2.5rem] shadow-2xl p-8 border border-gray-100">
+                <div class="grid md:grid-cols-2 gap-8 mb-10">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Alcance de la Propuesta</label>
+                        <div class="flex space-x-4">
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="scope" value="Nacional" checked class="hidden peer">
+                                <div class="p-4 text-center border-2 border-gray-100 rounded-2xl peer-checked:border-isfodosu-blue peer-checked:bg-blue-50 transition-all">
+                                    <i class="fas fa-flag text-isfodosu-blue mb-2"></i>
+                                    <span class="block text-xs font-bold uppercase">Nacional</span>
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer">
+                                <input type="radio" name="scope" value="ISFODOSU" class="hidden peer">
+                                <div class="p-4 text-center border-2 border-gray-100 rounded-2xl peer-checked:border-isfodosu-red peer-checked:bg-red-50 transition-all">
+                                    <i class="fas fa-university text-isfodosu-red mb-2"></i>
+                                    <span class="block text-xs font-bold uppercase">ISFODOSU</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black uppercase tracking-widest text-gray-400 mb-4">Idea o Necesidad Específica</label>
+                        <textarea id="custom-prompt" rows="2" placeholder="Describa brevemente el problema a resolver..." 
+                                  class="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-isfodosu-blue outline-none transition-all text-sm font-medium"></textarea>
+                    </div>
+                </div>
+
+                <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6 text-center">Seleccione el Pilar Estratégico</h3>
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button onclick="generateExpertProject('Gobierno Inteligente')" class="group p-6 rounded-3xl border border-gray-100 hover:border-isfodosu-blue hover:shadow-xl transition-all text-center">
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-landmark text-isfodosu-blue"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 group-hover:text-isfodosu-blue">Gobierno</span>
+                    </button>
+                    <button onclick="generateExpertProject('Talento Humano')" class="group p-6 rounded-3xl border border-gray-100 hover:border-isfodosu-red hover:shadow-xl transition-all text-center">
+                        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-user-graduate text-isfodosu-red"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 group-hover:text-isfodosu-red">Talento</span>
+                    </button>
+                    <button onclick="generateExpertProject('Hub de Innovación')" class="group p-6 rounded-3xl border border-gray-100 hover:border-isfodosu-blue hover:shadow-xl transition-all text-center">
+                        <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-rocket text-isfodosu-blue"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 group-hover:text-isfodosu-blue">Innovación</span>
+                    </button>
+                    <button onclick="generateExpertProject('Cooperación Internacional')" class="group p-6 rounded-3xl border border-gray-100 hover:border-isfodosu-red hover:shadow-xl transition-all text-center">
+                        <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                            <i class="fas fa-globe-americas text-isfodosu-red"></i>
+                        </div>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-gray-500 group-hover:text-isfodosu-red">Alianzas</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Area -->
+    <main class="container mx-auto px-6 max-w-5xl py-12">
+        <div id="status-container" class="hidden py-20 text-center">
+            <div class="inline-block w-20 h-20 bg-blue-50 rounded-full flex items-center justify-center mb-6 loading-pulse">
+                <i class="fas fa-brain text-3xl text-isfodosu-blue"></i>
+            </div>
+            <h3 class="text-xl font-black text-gray-800 uppercase tracking-widest">Generando Propuesta...</h3>
+            <p class="text-gray-400 text-sm mt-2">La IA está estructurando el documento técnico.</p>
+        </div>
+
+        <div id="project-result"></div>
+
+        <section id="historial" class="mt-20 no-print">
+            <div class="flex items-center justify-between mb-8">
+                <h3 class="text-xl font-black uppercase tracking-tighter">Proyectos Guardados</h3>
+                <button onclick="clearHistory()" class="text-[10px] font-bold text-gray-400 hover:text-red-500 uppercase">Borrar Historial</button>
+            </div>
+            <div id="history-grid" class="grid md:grid-cols-2 gap-6"></div>
+        </section>
+    </main>
+
+    <script type="module">
+        const apiKey = ""; 
+        // He cambiado el identificador por uno más universal para evitar el error 404
+        const model = "gemini-1.5-flash"; 
+        let savedProjects = JSON.parse(localStorage.getItem('enia_expert_v2') || '[]');
+
+        window.toggleConfig = () => document.getElementById('config-overlay').classList.toggle('hidden');
+        window.saveExternalKey = () => {
+            const key = document.getElementById('external-api-key').value.trim();
+            if(key) { localStorage.setItem('ENIA_EXT_KEY', key); toggleConfig(); }
+        };
+
+        async function callGemini(userQuery) {
+            const activeKey = apiKey || localStorage.getItem('ENIA_EXT_KEY') || "";
+            if (!activeKey) throw new Error("API Key no configurada. Haga clic en el icono de configuración (engranaje) para ingresarla.");
+
+            const systemPrompt = `Eres un experto senior en diseño de proyectos de IA. Genera un JSON con: 
+            titulo, pilar, alcance, problema, mision, objetivos (array 3), arquitectura, etica, etapas (array 3: {nombre, duracion, detalle}), riesgos (array 2), sostenibilidad, 
+            presupuesto (monto en USD variado y realista: proyectos Nacionales deben rondar los millones y los de ISFODOSU los miles), kpis (array 3). 
+            Idioma: Español. Contexto: República Dominicana. Evita presupuestos fijos; cada proyecto debe tener una estimación única basada en su complejidad técnica.`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: { responseMimeType: "application/json" }
+            };
+
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${activeKey}`;
+
+            let retries = 0;
+            const delays = [1000, 2000, 4000, 8000, 16000];
+            let lastError = null;
+
+            while (retries < 5) {
+                try {
+                    const response = await fetch(endpoint, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!text) throw new Error("Respuesta vacía de la IA.");
+                        return JSON.parse(text);
+                    }
+
+                    const errData = await response.json().catch(() => ({}));
+                    lastError = new Error(errData.error?.message || `Error del servidor (${response.status})`);
+                    
+                    if (response.status === 401) throw lastError;
+                    
+                    retries++;
+                } catch (error) {
+                    lastError = error;
+                    retries++;
+                }
+                if (retries < 5) await new Promise(r => setTimeout(r, delays[retries - 1]));
+            }
+            throw lastError || new Error("Se agotaron los reintentos de conexión.");
+        }
+
+        window.generateExpertProject = async function(pilar) {
+            window.lastPilar = pilar;
+            const scope = document.querySelector('input[name="scope"]:checked').value;
+            const customIdea = document.getElementById('custom-prompt').value;
+            const status = document.getElementById('status-container');
+            const resultArea = document.getElementById('project-result');
+
+            status.classList.remove('hidden');
+            resultArea.innerHTML = '';
+            status.scrollIntoView({ behavior: 'smooth' });
+
+            try {
+                const prompt = `Diseña un proyecto experto de IA para el eje de ${pilar}. Alcance: ${scope}. ${customIdea ? 'Contexto adicional: ' + customIdea : ''}. Asegúrate de que el presupuesto refleje fielmente la escala del proyecto solicitado.`;
+                const data = await callGemini(prompt);
+                
+                if (!data || typeof data !== 'object') throw new Error("La IA no devolvió un formato de datos procesable.");
+
+                data.id = "ENIA-" + Date.now();
+                renderProject(data);
+                saveToHistory(data);
+            } catch (error) {
+                renderError(error.message);
+            } finally {
+                status.classList.add('hidden');
+            }
+        };
+
+        function saveToHistory(project) {
+            savedProjects.unshift(project);
+            if (savedProjects.length > 10) savedProjects.pop();
+            localStorage.setItem('enia_expert_v2', JSON.stringify(savedProjects));
+            renderHistory();
+        }
+
+        window.deleteProject = function(id) {
+            savedProjects = savedProjects.filter(p => p.id !== id);
+            localStorage.setItem('enia_expert_v2', JSON.stringify(savedProjects));
+            renderHistory();
+        };
+
+        function renderHistory() {
+            const grid = document.getElementById('history-grid');
+            if(!grid) return;
+            grid.innerHTML = savedProjects.map(p => `
+                <div class="p-5 bg-white border border-gray-100 rounded-3xl flex justify-between items-center shadow-sm hover:shadow-md transition-all">
+                    <div class="cursor-pointer flex-1" onclick="viewSavedProject('${p.id}')">
+                        <span class="text-[8px] font-black uppercase ${p.alcance === 'ISFODOSU' ? 'text-isfodosu-red' : 'text-isfodosu-blue'}">${p.alcance}</span>
+                        <h4 class="font-bold text-sm text-gray-800 line-clamp-1">${p.titulo}</h4>
+                    </div>
+                    <button onclick="deleteProject('${p.id}')" class="text-gray-300 hover:text-red-500 ml-4 p-2"><i class="fas fa-trash-alt text-xs"></i></button>
+                </div>
+            `).join('');
+        }
+
+        window.viewSavedProject = function(id) {
+            const project = savedProjects.find(p => p.id === id);
+            if (project) { renderProject(project); window.scrollTo({ top: document.getElementById('project-result').offsetTop - 100, behavior: 'smooth' }); }
+        };
+
+        window.downloadAsDoc = function() {
+            const content = document.getElementById('printable-area').innerHTML;
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>Proyecto ENIA</title><style>body{font-family:Arial;padding:20px;} h2{color:#003366;} .bg-isfodosu-red{color:#C8102E;}</style></head><body>";
+            const footer = "</body></html>";
+            const blob = new Blob([header + content + footer], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url; a.download = document.title + '.doc'; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        window.downloadAsPDF = function() { window.focus(); window.print(); }
+
+        function renderProject(data) {
+            const container = document.getElementById('project-result');
+            const isISFODOSU = data.alcance === 'ISFODOSU';
+            const color = isISFODOSU ? 'var(--isfodosu-red)' : 'var(--isfodosu-blue)';
+
+            container.innerHTML = `
+                <div id="printable-area" class="project-card bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-gray-100 mb-10">
+                    <div class="p-10 md:p-16 text-white" style="background-color: ${color}">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                            <div class="flex-1">
+                                <span class="inline-block bg-white/20 px-3 py-1 rounded text-[9px] font-black uppercase tracking-widest mb-4">${data.alcance}</span>
+                                <h2 class="text-3xl md:text-5xl font-black uppercase leading-tight">${data.titulo}</h2>
+                                <p class="text-white/70 font-bold text-xs mt-2 uppercase tracking-widest">${data.pilar}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-8 md:p-16 space-y-12 bg-white text-gray-800">
+                        <section><h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">01 Resumen</h4><p class="text-lg leading-relaxed">${data.problema}</p></section>
+                        <section><h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">02 Objetivos</h4><div class="grid md:grid-cols-3 gap-4">${data.objetivos.map(obj => `<div class="p-5 bg-gray-50 rounded-2xl border border-gray-100 text-sm font-bold"><i class="fas fa-check-circle mr-2" style="color:${color}"></i> ${obj}</div>`).join('')}</div></section>
+                        <div class="grid md:grid-cols-2 gap-10"><div><h4 class="text-[10px] font-black uppercase tracking-widest mb-4" style="color:${color}">03 Arquitectura</h4><p class="text-sm leading-loose text-gray-600">${data.arquitectura}</p></div><div><h4 class="text-[10px] font-black uppercase tracking-widest mb-4" style="color:${color}">04 Ética</h4><p class="text-sm leading-loose text-gray-600">${data.etica}</p></div></div>
+                        <section><h4 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-6">05 Hoja de Ruta</h4><div class="space-y-4">${data.etapas.map((et, i) => `<div class="flex gap-4 p-5 bg-white border border-gray-100 rounded-2xl"><div class="w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center font-black text-white" style="background-color:${color}">${i+1}</div><div><h5 class="text-xs font-black uppercase">${et.nombre} (${et.duracion})</h5><p class="text-xs text-gray-500 mt-1">${et.detalle}</p></div></div>`).join('')}</div></section>
+                        <div class="bg-gray-900 rounded-[2.5rem] p-10 text-white flex flex-col md:flex-row gap-10"><div class="flex-1"><h4 class="text-[9px] font-black opacity-40 uppercase tracking-widest mb-4">Presupuesto Estimado</h4><p class="text-3xl font-black">${data.presupuesto}</p></div><div class="flex-1"><h4 class="text-[9px] font-black opacity-40 uppercase tracking-widest mb-4">KPIs</h4><ul class="text-xs space-y-2 font-bold">${data.kpis.map(k => `<li><i class="fas fa-chart-line mr-2" style="color:${color}"></i> ${k}</li>`).join('')}</ul></div></div>
+                        <div class="flex flex-col md:flex-row justify-end items-center no-print gap-4 pt-8 border-t border-gray-100">
+                            <button onclick="downloadAsDoc()" class="text-isfodosu-blue border-2 border-isfodosu-blue px-6 py-3 rounded-xl font-black uppercase text-[10px] hover:bg-blue-50 transition-all"><i class="fas fa-file-word mr-2"></i> Documento (.doc)</button>
+                            <button onclick="downloadAsPDF()" class="bg-isfodosu-blue text-white px-8 py-3 rounded-xl font-black uppercase text-[10px] shadow-lg hover:bg-isfodosu-red transition-all"><i class="fas fa-file-pdf mr-2"></i> PDF</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            const safeTitle = data.titulo.substring(0,30).replace(/[^a-z0-9]/gi, '_').toUpperCase();
+            document.title = `ENIA_${data.alcance}_${safeTitle}`;
+        }
+
+        function renderError(msg) {
+            document.getElementById('project-result').innerHTML = `
+                <div class="p-10 text-center bg-red-50 border border-red-100 rounded-[2rem] project-card">
+                    <i class="fas fa-exclamation-triangle text-3xl text-red-500 mb-4"></i>
+                    <p class="font-black text-red-900 mb-2 uppercase tracking-widest">Error de Conexión</p>
+                    <p class="text-xs text-red-600 mb-8 max-w-sm mx-auto leading-relaxed">${msg}</p>
+                    <button onclick="generateExpertProject(window.lastPilar)" class="bg-red-900 text-white px-8 py-2 rounded-full font-black uppercase text-[10px] hover:bg-red-800 transition-all shadow-lg">REINTENTAR</button>
+                </div>
+            `;
+        }
+
+        window.clearHistory = function() { if(confirm('¿Borrar historial?')) { savedProjects = []; localStorage.removeItem('enia_expert_v2'); renderHistory(); } }
+        renderHistory();
+    </script>
+</body>
+</html>
